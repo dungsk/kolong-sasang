@@ -1,0 +1,16 @@
+{
+ "name": "코롱이 사상 체질",
+ "short_name": "코롱이 사상",
+ "description": "코롱이랑 같이 보는 사상 체질 자가 점검과 체질 음식",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "lang": "ko",
+ "background_color": "#e3efdc",
+ "theme_color": "#e3efdc",
+ "icons": [
+  { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+  { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+  { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}
