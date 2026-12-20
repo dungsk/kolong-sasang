@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>체질 회식</title>
+<meta name="description" content="고깃집에 앉혀 놓고 하는 짓을 보면 체질이 나와요. 친구를 부르면 자리표와 같이 먹을 메뉴까지">
+<link rel="canonical" href="https://dungsk.github.io/kolong-sasang/party.html">
+<meta property="og:title" content="체질 회식"><meta property="og:description" content="고깃집에서 하는 짓을 보면 체질이 나와요. 우리 자리에 앉을래?"><meta property="og:type" content="website"><meta property="og:url" content="https://dungsk.github.io/kolong-sasang/party.html"><meta property="og:image" content="https://dungsk.github.io/kolong-sasang/img/party-og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f7a55">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/party.css">
+<script defer src="../kolong-arcade/stat.js?v=7"></script>
+<script type="module" src="js/party.js"></script>
+</head>
+<body data-id="party">
+<main id="start" tabindex="-1">
+<p class="bar"><a href="../kolong/">‹ 평원</a><a href="../kolong-saju/test.html">다른 테스트</a></p>
+<h1>체질<br>회식</h1>
+<p id="lead">고깃집에서 하는 짓을 보면 체질이 나와요. 코롱이가 식탁 밑에서 다 적고 있어요.</p>
+<canvas id="table0" role="img" hidden></canvas>
+<form id="who" novalidate><label><span>이름</span><input id="name" maxlength="8" autocomplete="off" placeholder="나"></label><button class="big" id="go">고깃집 들어가기</button></form>
+</main>
+
+<main id="play" tabindex="-1" hidden>
+<p class="bar"><button type="button" id="quit">‹ 나가기</button><b id="step"></b></p>
+<ol id="grill" aria-hidden="true"></ol>
+<h2 id="scene"></h2><p id="lead2"></p>
+<div id="opts"></div>
+<div id="spy"><img src="sprites/curious.webp" alt=""><p id="memo" role="status"></p></div>
+</main>
+
+<main id="done" tabindex="-1" hidden>
+<p class="bar"><button type="button" id="again">‹ 처음</button><a href="../kolong-saju/test.html">다른 테스트</a></p>
+<p id="caught"></p><h1 id="role"></h1><p id="kind"></p>
+<ol id="pct"></ol>
+<button type="button" id="send" class="big">친구도 이 자리에 앉히기</button>
+<section id="mine"></section>
+<section id="us"><h2>우리 자리</h2><canvas id="table" role="img"></canvas><p id="mood"></p><div id="menu"></div><button type="button" id="clear" class="line" hidden>자리 비우기</button></section>
+<details><summary>이거 진짜 체질이에요?</summary>
+<p>웃자고 만든 거예요. 그래도 땀, 찬물, 다음 날 속 문제는 동의수세보원과 체질 안내서에 나오는 특징을 써서 두 배로 셌어요. 음식은 코롱이 사상 체질의 음식표에서 골랐고 자료마다 조금씩 달라요.</p>
+<p>진지하게 보고 싶으면 <a href="./">26문제짜리 체질 점검</a>이 있어요. 정확한 체질은 한의사 진료로 확인해요. 몸이 아프면 음식표 말고 병원이에요.</p>
+<p>친구에게 보내는 링크에는 자리에 앉은 사람들 이름과 체질만 들어가요.</p></details>
+</main>
+</body>
+</html>

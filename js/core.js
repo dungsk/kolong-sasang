@@ -397,3 +397,18 @@ export function similarFoods(foods, q, n = 5) {
   const grams = new Set([...Array(Math.max(0, s.length - 1)).keys()].map(i => s.slice(i, i + 2)));
   return foods.filter(f => [f.n, ...(f.aka || [])].some(x => [...grams].some(g => norm(x).includes(g)))).slice(0, n);
 }
+
+/* ---------- 체질 회식 ---------- */
+// picks = the type of the line chosen in each scene. Scenes about sweat, cold drinks and digestion come from the old book, so they count twice
+export const PARTY_HEAVY = [2, 5, 9];
+export function partyJudge(picks) {
+  const n = Object.fromEntries(TYPES.map(k => [k, 0])); picks.forEach((k, i) => { n[k] += PARTY_HEAVY.includes(i) ? 2 : 1; });
+  const total = Object.values(n).reduce((a, b) => a + b, 0), order = ['te', 'se', 'sy', 'ty'].sort((a, b) => n[b] - n[a]);
+  return { pct: pctOf(Object.fromEntries(TYPES.map(k => [k, n[k] / total]))), first: order[0], second: n[order[1]] ? order[1] : null };
+}
+// the people at one table, sent in a link: name.type,name.type
+export const TABLE_MAX = 8;
+export const packTable = people => people.map(p => `${p.n.replace(/[.,]/g, ' ')}.${p.k}`).join(',');
+export const readTable = s => String(s || '').split(',').map(x => x.split('.')).filter(([n, k, more]) => n && TYPES.includes(k) && more === undefined).slice(0, TABLE_MAX).map(([n, k]) => ({ n: n.slice(0, 8), k }));
+// foods nobody at the table should skip, the ones that suit most people first
+export const tableFoods = (foods, people) => foods.filter(f => !people.some(p => f.bad.includes(p.k))).map(f => ({ f, n: people.filter(p => f.good.includes(p.k)).length })).filter(x => x.n).sort((a, b) => b.n - a.n);

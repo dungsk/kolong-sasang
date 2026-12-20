@@ -1,6 +1,6 @@
 // Network first for our own files, the cached copy when offline.
-const CACHE = 'kolong-sasang-v17';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/base.css', 'css/app.css', 'css/devnotes.css',
+const CACHE = 'kolong-sasang-v18';
+const SHELL = ['./', 'index.html', 'party.html', 'css/party.css', 'js/party.js', 'js/party-texts.js', 'manifest.webmanifest', 'css/base.css', 'css/app.css', 'css/devnotes.css',
   'js/app.js', 'js/config.js', 'js/core.js', 'js/ui.js', 'js/store.js', 'js/bones.js', 'js/texts.js', 'js/sasang.js', 'js/devnotes-core.js', 'js/devnotes.js',
   ...['front', 'main', 'main-hearts', 'love', 'curious', 'tired', 'lying', 'default', 'surprised'].map(n => `sprites/${n}.webp`),
   'icon-180.png', 'icon-192.png', 'icon-512.png'];
