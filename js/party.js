@@ -2,9 +2,10 @@
 import { $, el, copyText } from './ui.js';
 import { partyJudge, packTable, readTable, tableFoods, TABLE_MAX, TYPES } from './core.js';
 import { TYPE, FOODS } from './texts.js';
+import { pic, CAST } from '../../kolong/js/friends.js';
 import { SCENE, ROLE, MISSING, CROWD, FULL, DISH } from './party-texts.js';
 
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches, NAME = 'kolong-balance-name', TABLE = 'kolong-party-table', INK = '#14294a', TINT = { ty: '#ffd54a', te: '#c9a27a', sy: '#ff8a73', se: '#8fc4ff' };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, NAME = 'kolong-balance-name', TABLE = 'kolong-party-table', INK = '#14294a', TINT = { ty: '#ffd54a', te: '#c9a27a', sy: '#ff8a73', se: '#8fc4ff' }, MATE = { ty: ['kko', 'smug'], te: ['mungchi', 'happy'], sy: ['hwik', 'happy'], se: ['naengi', 'smug'] };
 const show = id => { for (const s of ['start', 'play', 'done']) $(s).hidden = s !== id; $(id).focus({ preventScroll: true }); scrollTo(0, 0); };
 const kept = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } };
 const fromLink = () => { try { return location.hash.startsWith('#t=') ? readTable(decodeURIComponent(location.hash.slice(3))) : []; } catch { return []; } };
@@ -32,7 +33,7 @@ $('play').addEventListener('click', e => { if (!e.target.closest('button')) skip
 function finish() {
   run++; R = partyJudge(picks); const k = R.first, [role, stamp, like, warn] = ROLE[k], seen = picks.map((p, i) => [p, i]).filter(x => x[0] === k);
   const before = guests.length ? guests : readTable(kept(TABLE)); people = [...before.filter(p => p.n !== name), { n: name, k }].slice(-TABLE_MAX); keep(TABLE, packTable(people)); if (guests.length) { guests = []; history.replaceState(null, '', location.pathname); }
-  show('done'); document.body.style.setProperty('--tint', TINT[k]); $('caught').textContent = `열 번 중 ${seen.length}번 들켰어요`; $('role').textContent = role; $('kind').textContent = `${plain(k)}, ${stamp}`;
+  show('done'); document.body.style.setProperty('--tint', TINT[k]); $('caught').textContent = `열 번 중 ${seen.length}번 들켰어요`; $('role').textContent = role; $('kind').textContent = `${plain(k)}, ${stamp}`; $('mate').src = pic(...MATE[k]); $('mate').alt = `${CAST[MATE[k][0]].name}랑 같은 과예요`;
   $('pct').replaceChildren(...[...TYPES].sort((a, b) => R.pct[b] - R.pct[a] || (b === k) - (a === k)).map(t => { const i = el('i'); i.style.width = R.pct[t] + '%'; i.style.background = TINT[t]; return el('li', {}, el('b', {}, plain(t)), el('span', {}, i), el('em', {}, R.pct[t] + '%')); }));
   const part = (h, ...x) => el('article', {}, el('h3', {}, h), ...x.map(s => (typeof s === 'string' ? el('p', {}, s) : s))), eat = foods.filter(f => f.good.includes(k)).slice(0, 4), skipIt = foods.filter(f => f.bad.includes(k)).slice(0, 3), dish = l => el('ul', {}, ...l.map(f => el('li', {}, el('b', {}, f.n + '. '), f.why[k] || f.note)));
   $('mine').replaceChildren(part('회식에서 나는', like), part('코롱이 수첩', el('ul', {}, ...seen.slice(0, 5).map(([, i]) => el('li', {}, SCENE[i][2][k][1])))), ...(R.second ? [part('몰래 섞인 체질', `${plain(R.second)}도 ${R.pct[R.second]}% 있어요. 피곤하면 ${ROLE[R.second][0]} 쪽으로 변해요.`)] : []), part('다음 회식 때', warn), part('불판에 올릴 것', dish(eat)), ...(skipIt.length ? [part('젓가락 덜 갈 것', dish(skipIt))] : []));
@@ -46,10 +47,10 @@ function table() {
 }
 $('clear').addEventListener('click', () => { people = [{ n: name, k: R.first }]; keep(TABLE, packTable(people)); table(); });
 
-// ---- the table from above, everyone a Korong with the thing they always do
-const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); let dog = null;
+// ---- the table from above
+const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); let faces = null; // everyone sits there as the friend of their type
 async function paint(c, list, title = '') {
-  const [img] = await Promise.all([dog ||= load('sprites/main.webp'), document.fonts?.load("900 40px 'Pretendard Variable'", '회식').catch(() => {})]), top = title ? 150 : 0, H = 1080 + top; c.width = 1080; c.height = H; const g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round';
+  const [imgs] = await Promise.all([faces ||= Promise.all(TYPES.map(k => load(pic(...MATE[k])))), document.fonts?.load("900 40px 'Pretendard Variable'", '회식').catch(() => {})]), top = title ? 150 : 0, H = 1080 + top; c.width = 1080; c.height = H; const g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round';
   const disc = (x, y, r, f, w = 8, ry = r) => { g.beginPath(); g.ellipse(x, y, r, ry, 0, 0, 7); g.fillStyle = f; g.fill(); if (w) { g.lineWidth = w; g.strokeStyle = INK; g.stroke(); } }, line = (pts, w, color = INK) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.lineWidth = w; g.strokeStyle = color; g.stroke(); };
   const say = (s, x, y, size, color, max) => { g.font = `900 ${size}px 'Pretendard Variable',Pretendard,sans-serif`; const m = g.measureText(s).width; if (m > max) g.font = `900 ${size * max / m}px 'Pretendard Variable',Pretendard,sans-serif`; g.textAlign = 'center'; g.fillStyle = color; g.fillText(s, x, y); };
   g.fillStyle = '#1f7a55'; g.fillRect(0, 0, 1080, H); if (title) say(title, 540, 110, 74, '#fff', 1000); g.translate(0, top);
@@ -59,8 +60,7 @@ async function paint(c, list, title = '') {
   for (let i = 0; i < seats; i++) {
     const a = -Math.PI / 2 + i * 2 * Math.PI / seats, x = 540 + Math.cos(a) * 396, y = 528 + Math.sin(a) * 392, p = list[i];
     if (!p) { g.setLineDash([16, 18]); disc(x, y, size * .52, '#ffffff22', 6); g.setLineDash([]); say('빈자리', x, y + 12, 36, '#fff', 160); continue; }
-    disc(x, y, size * .6, TINT[p.k], 8); const h = size, w = h * img.width / img.height; g.drawImage(img, x - w / 2, y - h * .6, w, h); const s = size / 190, X = x + 74 * s, Y = y + 4 * s;
-    if (p.k === 'ty') { line([[X - 26 * s, Y + 44 * s], [X, Y]], 16 * s); disc(X + 6 * s, Y - 12 * s, 21 * s, '#8b94a5', 6); } else if (p.k === 'sy') { line([[X - 10 * s, Y + 50 * s], [X - 14 * s, Y - 42 * s]], 11 * s); line([[X - 10 * s, Y + 50 * s], [X + 26 * s, Y - 36 * s]], 11 * s); } else if (p.k === 'te') { disc(X - 2 * s, Y - 4 * s, 34 * s, '#fff', 6, 17 * s); g.beginPath(); g.arc(X - 2 * s, Y, 34 * s, 0, Math.PI); g.closePath(); g.fillStyle = '#e8eef4'; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); } else { g.beginPath(); g.roundRect(x - 46 * s, y + 18 * s, 92 * s, 24 * s, 12 * s); g.fillStyle = '#e2513c'; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); line([[x + 26 * s, y + 42 * s], [x + 30 * s, y + 72 * s]], 18 * s, '#e2513c'); }
+    disc(x, y, size * .6, TINT[p.k], 8); const img = imgs[TYPES.indexOf(p.k)], h = size * 1.06, w = h * img.width / img.height; g.drawImage(img, x - w / 2, y - h * .6, w, h);
     const tag = `${p.n}, ${plain(p.k)}`; g.font = "900 34px 'Pretendard Variable',Pretendard,sans-serif"; const m = Math.min(220, g.measureText(tag).width) + 36; g.beginPath(); g.roundRect(x - m / 2, y + size * .46, m, 54, 27); g.fillStyle = '#fffdf6'; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); say(tag, x, y + size * .46 + 39, 34, INK, 220);
   }
   return c;
